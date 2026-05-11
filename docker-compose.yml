@@ -1,0 +1,49 @@
+services:
+  backend:
+    build: ./backend
+    container_name: amostras-backend
+    restart: unless-stopped
+    environment:
+      - PORT=3001
+      - NODE_ENV=production
+      # Segurança — defina no host antes de subir (nunca commite valores reais)
+      - JWT_SECRET=${JWT_SECRET:-amostras_super_secret_jwt_producao_2024_v2}
+      - CORS_ORIGIN=${CORS_ORIGIN:-http://localhost:8090}
+      # Microsoft OAuth
+      - MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID}
+      - MICROSOFT_TENANT_ID=${MICROSOFT_TENANT_ID:-common}
+      # E-mail
+      - EMAIL_HOST=${EMAIL_HOST:-smtp.gmail.com}
+      - EMAIL_PORT=${EMAIL_PORT:-587}
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASS=${EMAIL_PASS}
+      - EMAIL_FROM=${EMAIL_FROM}
+      - ALERTA_RETIRADA_EMAILS=${ALERTA_RETIRADA_EMAILS}
+    volumes:
+      - ./backend/data:/app/data
+      - ./backend/uploads:/app/uploads
+    ports:
+      - "3010:3001"
+    networks:
+      - amostras-net
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        - VITE_API_URL=${VITE_API_URL:-http://localhost:3010}
+        - VITE_MICROSOFT_CLIENT_ID=${MICROSOFT_CLIENT_ID}
+        - VITE_MICROSOFT_TENANT_ID=${MICROSOFT_TENANT_ID:-common}
+        - VITE_MICROSOFT_REDIRECT_URI=${VITE_MICROSOFT_REDIRECT_URI:-http://localhost:8090}
+    container_name: amostras-frontend
+    restart: unless-stopped
+    ports:
+      - "8090:80"
+    depends_on:
+      - backend
+    networks:
+      - amostras-net
+
+networks:
+  amostras-net:
+    driver: bridge
