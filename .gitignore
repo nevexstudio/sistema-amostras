@@ -47,3 +47,11 @@ Thumbs.db
 
 # ─── Claude Code (settings locais) ───────────────────────────────────────────
 .claude/settings.local.json
+.claude/
+
+# ─── Pastas artifact (criadas por erro de nomenclatura de shell) ──────────────
+{database,middleware,controllers,routes}
+backend/{database,middleware,controllers,routes}
+backend/src/{database,middleware,controllers,routes}
+frontend/{services,context,components,pages}
+frontend/src/{services,context,components,pages}
